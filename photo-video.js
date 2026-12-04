@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const e=id=>document.getElementById(id), say=s=>e('pvStatus').textContent=s;
-const c=e('pvCanvas'),ctx=c.getContext('2d',{alpha:false});
+const c=e('pvCanvas'),ctx=c.getContext('2d',{alpha:false}),scratch=document.createElement('canvas'),scratchCtx=scratch.getContext('2d',{alpha:false});
 let photos=[],active=false,stop=false,downloadURL='',lastPreview=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=x=>x*x*(3-2*x);
@@ -48,7 +48,7 @@ async function decode(f,budget,o){
  }finally{img.close?.();}
 }
 // Identical normalized camera moves in the two eyes, never cross the SBS seam.
-function drawPhoto(img,idx,p,o,w,h,eye){
+function drawPhoto(g,img,idx,p,o,w,h,eye){
  const stereo=o.stereo!=='mono',sw=stereo?img.width/2:img.width,sh=img.height;
  const sx=stereo?eye*sw:0;
  // Half SBS sources have squeezed eye views; restore their display aspect
@@ -66,13 +66,16 @@ function drawPhoto(img,idx,p,o,w,h,eye){
  }
  const base=(o.fit==='cover'?Math.max:Math.min)(w/naturalW,h/sh),dw=naturalW*base*zoom,dh=sh*base*zoom;
  const dx=(w-dw)/2-px*Math.max(0,dw-w)/2,dy=(h-dh)/2-py*Math.max(0,dh-h)/2;
- ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(img,sx,0,sw,sh,dx,dy,dw,dh);
+ g.fillStyle='#000';g.fillRect(0,0,w,h);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(img,sx,0,sw,sh,dx,dy,dw,dh);
 }
 function drawScene(imgs,i,p,o,w,h,eye,dx=0,dy=0,alpha=1,clip=null){
  ctx.save();if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
- ctx.translate(dx,dy);ctx.globalAlpha=alpha;drawPhoto(imgs[i],i,p,o,w,h,eye);ctx.restore();
+ ctx.translate(dx,dy);ctx.globalAlpha=alpha;
+ if(alpha<1){if(scratch.width!==w||scratch.height!==h){scratch.width=w;scratch.height=h;}drawPhoto(scratchCtx,imgs[i],i,p,o,w,h,eye);ctx.drawImage(scratch,0,0);}
+ else drawPhoto(ctx,imgs[i],i,p,o,w,h,eye);
+ ctx.restore();
 }
 function frame(time,imgs,o){
  const n=imgs.length,step=o.d-o.t,total=duration(o,n),t=clamp(time,0,Math.max(0,total-.00001));
@@ -139,7 +142,7 @@ async function run(preview){
    rec.start(250);if(source)source.start();
   }
   say(preview?'Playing preview…':'Recording Full HD video in real time. Keep this tab visible.');
-  visibilityHandler=()=>{if(!preview&&document.hidden){stop=true;say('Recording stopped: tab became hidden. Keep the tab visible and retry.');}};
+  visibilityHandler=()=>{if(!preview&&document.hidden){stop=true;lastPreview?.();say('Recording stopped: tab became hidden. Keep the tab visible and retry.');}};
   document.addEventListener('visibilitychange',visibilityHandler);
   const started=performance.now();
   await new Promise(resolve=>{
@@ -159,7 +162,7 @@ async function run(preview){
  }catch(err){say('Unable to '+(preview?'preview':'generate')+': '+err.message);}
  finally{lastPreview=null;if(anim)cancelAnimationFrame(anim);if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);
   if(rec&&rec.state!=='inactive')try{rec.stop();}catch{}if(source)try{source.stop();}catch{}if(stream)stream.getTracks().forEach(t=>t.stop());if(ac)try{await ac.close();}catch{}
-  imgs.forEach(x=>{x.width=x.height=1;});lock(false);}
+  imgs.forEach(x=>{x.width=x.height=1;});scratch.width=scratch.height=1;lock(false);}
 }
 e('pvPreview').onclick=()=>run(true);e('pvStart').onclick=()=>run(false);
 e('pvStop').onclick=()=>{stop=true;lastPreview?.();say('Stopping…');};
