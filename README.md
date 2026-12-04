@@ -22,3 +22,12 @@ In Settings > Pages, choose Deploy from a branch, main, /(root), then Save. The 
 Default Full SBS at 1080px height is 1920 × 1080 (960 × 1080 per eye); at 2160px height it is 3840 × 2160. Choose Cinema widescreen for 3840 × 1080 at 1080px height. Half SBS compresses eye widths and requires matching player settings. Use the single-eye preview to inspect undistorted proportions. Large exports may exceed device memory. Start with a moderate depth setting and one photo. Select the matching SBS mode in your VR viewer. Depth is estimated from a single photo; hidden areas use simple background-neighbor filling, which may produce edge artifacts. No neural upscaling or 3D video generation is included in this module. Cinematic Image Studio retains ordinary grading and resizing.
 
 Model: https://huggingface.co/onnx-community/depth-anything-v2-small
+
+## Photo-to-Video Studio
+- Add up to 40 photos and reorder with arrows or filename sorting.
+- Full HD landscape (1920 × 1080) or portrait (1080 × 1920), 24/30 FPS.
+- Crossfade, fade through black, slide left/right/up, wipe or cut. Choose image duration and overlap.
+- Zoom in/out, directional pan, alternating motion or static. Adjust zoom and pan travel; choose crop or padding.
+- Preview, optional looped audio, and local MP4 export when supported (WebM otherwise). Keep the browser tab visible during recording.
+- Select normal photos, Full SBS, or standard Half SBS inputs. In stereo mode both eyes receive identical camera motion and transitions separately. Export is an unsqueezed Full SBS pair inside the selected Full HD frame. Landscape is recommended for VR. No conversion of 2D images to 3D is performed by this workspace.
+- Large batches are downsampled as needed to limit decoded memory. Encoder bitrate and frame rate depend on the browser and device.
