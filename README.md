@@ -1,6 +1,6 @@
 # ThumbSync Studio
 
-Browser-based batch creator for vertical thumb-motion videos. No API key or server is required. Images and audio are processed locally.
+Browser-based batch creator for vertical thumb-motion videos, cinematic photo grading, and AI depth-based 3D SBS still images. No inference API key or server is required. Images and audio are processed locally.
 
 ## Use
 1. Open index.html in a recent desktop Chrome or Edge browser, or publish using GitHub Pages.
@@ -12,3 +12,13 @@ The demo button loads three original, browser-generated illustrated sets. These 
 
 ## Publish
 In Settings > Pages, choose Deploy from a branch, main, /(root), then Save. The expected URL is https://swayam-siddhi-academic-solutions.github.io/ThumbSync-Studio/ after deployment succeeds.
+
+## AI 3D SBS Depth Studio
+1. Choose the AI 3D SBS Depth Studio tab and select up to 40 images.
+2. Preview the first image to estimate relative depth with Depth Anything V2 Small, using WebGPU or CPU/WASM. The first run downloads the model and runtime.
+3. Adjust intensity and screen-plane depth. Choose Full SBS (two complete eye frames), Half SBS (horizontally compressed eye frames), or red/cyan anaglyph.
+4. Choose HD, Full HD, or 4K per eye and preserve whole photo or center crop. Generate PNG or JPEG files and download separately or as a ZIP.
+
+Full HD Full SBS is 3840 × 1080; Half SBS is 1920 × 1080. 4K Full SBS is 7680 × 2160 and may exceed device memory. Start with a moderate depth setting and one photo. Select the matching SBS mode in your VR viewer. Depth is estimated from a single photo; hidden areas use simple background-neighbor filling, which may produce edge artifacts. No neural upscaling or 3D video generation is included in this module. Cinematic Image Studio retains ordinary grading and resizing.
+
+Model: https://huggingface.co/onnx-community/depth-anything-v2-small
