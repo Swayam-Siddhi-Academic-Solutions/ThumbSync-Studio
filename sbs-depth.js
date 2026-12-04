@@ -7,7 +7,7 @@ const makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,
 let model=null, device='', outputs=[], urls=[], stop=false, running=false, cached=null;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const files=()=>Array.from(el('sbsFiles').files).filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|avif)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,40);
-function options(){return {strength:+el('sbsDepth').value/100, convergence:+el('sbsPlane').value/100, reverse:el('sbsReverse').checked, swap:el('sbsSwap').checked, format:el('sbsFormat').value, size:+el('sbsSize').value, fit:el('sbsFit').value, type:el('sbsType').value, device:el('sbsDevice').value}}
+function options(){return {strength:+el('sbsDepth').value/100, convergence:+el('sbsPlane').value/100, reverse:el('sbsReverse').checked, swap:el('sbsSwap').checked, format:el('sbsFormat').value, size:+el('sbsSize').value, aspect:el('sbsAspect')?.value||'8:9', anchor:el('sbsAnchor')?.value||'center', fit:el('sbsFit').value, type:el('sbsType').value, device:el('sbsDevice').value}}
 async function estimator(preference){
  if(model&&device===preference)return model;
  if(model){await model.pipe.dispose?.();model=null;}
@@ -83,15 +83,25 @@ async function renderEye(src,depth,w,h,o,sign){
  ctx.putImageData(out,0,0);return c;
 }
 async function stereo(img,map,o,preview=false){
- // Per-eye landscape frame. Render native image geometry before padding/cropping.
- const eyeW=preview?960:o.size,eyeH=Math.round(eyeW*9/16);
- const k=Math.min(1,eyeW/img.width,eyeH/img.height);
- // Preserve resolution where possible, including for crop mode.
- const scale=o.fit==='cover'?Math.min(1,Math.max(eyeW/img.width,eyeH/img.height)):k;
- const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
- const source=makeCanvas(w,h),sx=source.getContext('2d',{willReadFrequently:true});sx.imageSmoothingQuality='high';sx.drawImage(img,0,0,w,h);
+ // Fixed eye height; the aspect ratio defines the actual undistorted eye width.
+ const eyeH=preview?540:Math.round(o.size*9/16);
+ const [aw,ah]=o.aspect.split(':').map(Number);
+ const eyeW=Math.max(2,Math.round(eyeH*aw/ah/2)*2);
+ // Crop the original and depth map identically BEFORE stereo projection, so
+ // portrait sources fill the chosen eye view without geometric stretching.
+ let x0=0,y0=0,cw=img.width,ch=img.height;
+ if(o.fit==='cover'){
+  const ratio=eyeW/eyeH;
+  if(cw/ch>ratio){cw=ch*ratio;x0=(img.width-cw)/2;}
+  else{ch=cw/ratio;y0=(img.height-ch)*(o.anchor==='top'?0:o.anchor==='bottom'?1:.5);}
+ }
+ const scale=Math.min(1,eyeW/cw,eyeH/ch);
+ const w=Math.max(1,Math.round(cw*scale)),h=Math.max(1,Math.round(ch*scale));
+ const source=makeCanvas(w,h),sx=source.getContext('2d',{willReadFrequently:true});sx.imageSmoothingQuality='high';
+ sx.drawImage(img,x0,y0,cw,ch,0,0,w,h);
  const pixels=sx.getImageData(0,0,w,h).data;
- sx.clearRect(0,0,w,h);sx.drawImage(map,0,0,w,h);
+ sx.clearRect(0,0,w,h);
+ sx.drawImage(map,x0*map.width/img.width,y0*map.height/img.height,cw*map.width/img.width,ch*map.height/img.height,0,0,w,h);
  const depth=sx.getImageData(0,0,w,h).data;source.width=source.height=1;
  status('Rendering left-eye perspective…');let l=await renderEye(pixels,depth,w,h,o,1);
  status('Rendering right-eye perspective…');let r=await renderEye(pixels,depth,w,h,o,-1);
@@ -110,7 +120,7 @@ async function stereo(img,map,o,preview=false){
  a.width=a.height=b.width=b.height=1;return out;
 }
 function blob(c,type){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Image encoding failed')),type,.97))}
-function lock(on){running=on;busy=on;el('sbsStop').disabled=!on;for(const id of ['sbsFiles','sbsPreview','sbsRun','sbsDevice','sbsDepth','sbsPlane','sbsReverse','sbsSwap','sbsSize','sbsFit','sbsFormat','sbsType'])el(id).disabled=on;el('sbsZip').disabled=on||!outputs.length;}
+function lock(on){running=on;busy=on;el('sbsStop').disabled=!on;for(const id of ['sbsFiles','sbsPreview','sbsRun','sbsDevice','sbsDepth','sbsPlane','sbsReverse','sbsSwap','sbsSize','sbsFit','sbsFormat','sbsType','sbsAspect','sbsAnchor'])if(el(id))el(id).disabled=on;el('sbsZip').disabled=on||!outputs.length;if(!on)dimensions();}
 function clear(){urls.forEach(URL.revokeObjectURL);urls=[];outputs=[];el('sbsResults').replaceChildren();}
 async function process(preview){
  if(busy||running)return;const input=files();if(!input.length){status('Select photos first.');return;}
@@ -121,6 +131,12 @@ async function process(preview){
   try{img=await load(f);showPreview(el('sbsOriginal'),img);
    const map=await depthFor(f,img,o);showPreview(el('sbsMap'),map);
    out=await stereo(img,map,o,preview);showPreview(el('sbsOutput'),out);
+   if(el('sbsEyePreview')){
+    const [aw,ah]=o.aspect.split(':').map(Number),ec=el('sbsEyePreview');
+    ec.height=360;ec.width=Math.round(360*aw/ah);
+    ec.getContext('2d').drawImage(out,0,0,o.format==='anaglyph'?out.width:out.width/2,out.height,0,0,ec.width,ec.height);
+    el('sbsDimensions').textContent=(preview?'Preview':'Export')+' · '+out.width+' × '+out.height+' · '+o.aspect+' undistorted eye aspect'+(o.format==='half'?' · packed image requires Half SBS playback':'');
+   }
    if(!preview&&!stop){const ext=o.type==='image/png'?'png':'jpg',name=String(n+1).padStart(2,'0')+'_'+f.name.replace(/\.[^.]+$/,'').replace(/[^\w.-]+/g,'-')+'_'+o.format+'.'+ext;
     const file=new File([await blob(out,o.type)],name,{type:o.type});outputs.push(file);
     const url=URL.createObjectURL(file);urls.push(url);const a=document.createElement('a');a.href=url;a.download=name;a.textContent='Download '+name+' · '+out.width+' × '+out.height;el('sbsResults').append(a);
@@ -132,6 +148,14 @@ async function process(preview){
  status((stop?'Stopped. ':preview?'Preview finished. ':'Batch finished. ')+success+' successful, '+fail+' failed.'+(fail?' See results for errors.':'')+(preview&&success?' Adjust depth or generate full-resolution files.':''));
  }finally{lock(false);}
 }
+function dimensions(){
+ if(!el('sbsSizeHint'))return;
+ const o=options(),[aw,ah]=o.aspect.split(':').map(Number),h=Math.round(o.size*9/16),w=Math.max(2,Math.round(h*aw/ah/2)*2);
+ el('sbsSizeHint').textContent='Per eye: '+w+' × '+h+' · Output: '+(o.format==='full'?w*2:w)+' × '+h+(o.format==='half'?' (compressed; player must expand each half)':'')+'.';
+ if(el('sbsAnchor'))el('sbsAnchor').disabled=o.fit!=='cover';
+}
+for(const id of ['sbsAspect','sbsSize','sbsFormat','sbsFit'])if(el(id))el(id).onchange=dimensions;
+dimensions();
 el('sbsFiles').onchange=()=>{cached=null;status(files().length+' photos selected (maximum 40). Preview first for comfortable depth.');};
 el('sbsDepth').oninput=()=>el('sbsDepthVal').value=el('sbsDepth').value+'%';
 el('sbsPlane').oninput=()=>el('sbsPlaneVal').value=el('sbsPlane').value+'%';
