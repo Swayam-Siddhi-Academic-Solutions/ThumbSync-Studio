@@ -1,10 +1,10 @@
 /* Local monocular depth estimation + depth-image-based stereo rendering. */
 (() => {
 'use strict';
-const el=id=>document.getElementById(id), status=s=>el('sbsStatus').textContent=s;
+const el=id=>document.getElementById(id), status=s=>{if(!videoMode)el('sbsStatus').textContent=s};
 const wait=()=>new Promise(r=>setTimeout(r,0));
 const makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
-let model=null, device='', outputs=[], urls=[], stop=false, running=false, cached=null;
+let model=null, device='', outputs=[], urls=[], stop=false, running=false, cached=null,videoMode=false,videoCancel=null;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const files=()=>Array.from(el('sbsFiles').files).filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|avif)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,40);
 function options(){return {strength:+el('sbsDepth').value/100, convergence:+el('sbsPlane').value/100, reverse:el('sbsReverse').checked, swap:el('sbsSwap').checked, format:el('sbsFormat').value, size:+el('sbsSize').value, aspect:el('sbsAspect')?.value||'8:9', anchor:el('sbsAnchor')?.value||'center', fit:el('sbsFit').value, type:el('sbsType').value, device:el('sbsDevice').value}}
@@ -26,7 +26,7 @@ async function estimator(preference){
 }
 async function depthFor(file,img,o){
  if(cached?.file===file&&cached.preference===o.device)return cached.map;
- const m=await estimator(o.device);if(stop)throw Error('Stopped');
+ const m=await estimator(o.device);if(stop||videoCancel?.())throw Error('Stopped');
  const scale=Math.min(1,768/Math.max(img.width,img.height));
  const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale)),c=makeCanvas(w,h);
  const cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,w,h);
@@ -55,7 +55,7 @@ async function renderEye(src,depth,w,h,o,sign){
  const z=new Float32Array(w),origin=new Int32Array(w),left=new Int32Array(w),right=new Int32Array(w);
  const amplitude=w*.035*o.strength;
  for(let y=0;y<h;y++){
-  if(stop)throw Error('Stopped');
+  if(stop||videoCancel?.())throw Error('Stopped');
   const row=y*w;z.fill(-Infinity);origin.fill(-1);
   for(let x=0;x<w;x++){
    const i=row+x,d=o.reverse?1-depth[i*4]/255:depth[i*4]/255;
@@ -84,7 +84,7 @@ async function renderEye(src,depth,w,h,o,sign){
 }
 async function stereo(img,map,o,preview=false){
  // Fixed eye height; the aspect ratio defines the actual undistorted eye width.
- const eyeH=preview?540:Math.round(o.size*9/16);
+ const eyeH=o.eyeH|| (preview?540:Math.round(o.size*9/16));
  const [aw,ah]=o.aspect.split(':').map(Number);
  const eyeW=Math.max(2,Math.round(eyeH*aw/ah/2)*2);
  // Crop the original and depth map identically BEFORE stereo projection, so
@@ -119,6 +119,13 @@ async function stereo(img,map,o,preview=false){
  }
  a.width=a.height=b.width=b.height=1;return out;
 }
+// Shared video adapter. Video workspace owns the global busy lock.
+window.thumbStereo={
+ async begin(cancel){videoMode=true;videoCancel=cancel;stop=false;cached=null;},
+ async estimate(img,device){return depthFor({},img,{device});},
+ async render(img,map,options){return stereo(img,map,options,false);},
+ end(){videoMode=false;videoCancel=null;cached=null;stop=false;}
+};
 function blob(c,type){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Image encoding failed')),type,.97))}
 function lock(on){running=on;busy=on;el('sbsStop').disabled=!on;for(const id of ['sbsFiles','sbsPreview','sbsRun','sbsDevice','sbsDepth','sbsPlane','sbsReverse','sbsSwap','sbsSize','sbsFit','sbsFormat','sbsType','sbsAspect','sbsAnchor'])if(el(id))el(id).disabled=on;el('sbsZip').disabled=on||!outputs.length;if(!on)dimensions();}
 function clear(){urls.forEach(URL.revokeObjectURL);urls=[];outputs=[];el('sbsResults').replaceChildren();}
