@@ -31,3 +31,10 @@ Model: https://huggingface.co/onnx-community/depth-anything-v2-small
 - Preview, optional looped audio, and local MP4 export when supported (WebM otherwise). Keep the browser tab visible during recording.
 - Select normal photos, Full SBS, or standard Half SBS inputs. In stereo mode both eyes receive identical camera motion and transitions separately. Export is an unsqueezed Full SBS pair inside the selected Full HD frame. Landscape is recommended for VR. No conversion of 2D images to 3D is performed by this workspace.
 - Large batches are downsampled as needed to limit decoded memory. Encoder bitrate and frame rate depend on the browser and device.
+
+## AI 3D SBS Video Studio (v3.3)
+- Convert a local 2D clip of up to 60 seconds using the shared Depth Anything V2 Small model. Choose a start offset and length; preview the first selected frame before export.
+- Every-frame AI depth, or refresh every 2/4 frames with motion-triggered updates. Motion-gated depth smoothing reduces some flicker; it is not a dedicated temporally trained video model. Occlusion filling approximates hidden pixels, so edges and moving objects can show artifacts.
+- Full SBS packed landscape 1920×1080, widescreen Full SBS 3840×1080, standard Half SBS 1920×1080, portrait Full SBS 1080×1920; corresponding 720p options. 12/24/30 FPS and adjustable depth, crop, convergence and bitrate.
+- Offline frame timestamps via Mediabunny 1.66.5 and WebCodecs. MP4/H.264 when supported or WebM/VP9/VP8. Original audio conversion is optional and depends on source/container codec support; if it fails, try WebM or disable audio. No upload or paid API. First use downloads dependencies and model weights.
+- Start with 5–10 seconds, every-frame depth, 25–35% strength, and 24 FPS. Use desktop Chrome or Edge with WebCodecs; large clips can be slow and memory intensive. Flat SBS only, not VR180/360. Browser inference/encoding and headset comfort require real-device testing.
