@@ -49,3 +49,13 @@ Model: https://huggingface.co/onnx-community/depth-anything-v2-small
 - Desktop Chrome/Edge over HTTPS recommended. Model/runtime download on first use, then local processing; no video uploads or paid API. 4K per eye can exceed device memory or hardware H.264 encoder limits; lower resolution if unsupported. Longer clips must be rendered in sections.
 - Validation: JavaScript syntax and synthetic MP4 metadata insertion for both layouts checked; full browser inference, real video encoding and headset playback still require testing.
 - Source collection: ideally native 4K (3840×1920) or higher, 24/30 FPS, stable horizon, minimal camera movement, good lighting and permissions to use the footage. Keep originals and avoid downloading low-resolution copies. Respect temple filming rules.
+
+
+## ScriptFilm Studio (text-to-video)
+Open [the standalone workspace](script-to-video/index.html) or the published Pages URL at https://swayam-siddhi-academic-solutions.github.io/ThumbSync-Studio/script-to-video/ after deployment.
+
+- Paste an English script, create scenes, edit headlines and narration, and optionally attach licensed images or clips to each scene. Default graphics highlight numbers extracted from the script, not fabricated data.
+- Four local Kokoro neural voices, optional music, scene-level burned-in captions and SRT export. The first voice run downloads model and runtime files from jsDelivr/Hugging Face; no paid API key. Silent mode avoids the model download.
+- 720p/1080p landscape, portrait and square; MP4 if the browser supports its encoder, otherwise WebM. Export records in real time, so keep the tab visible. Start with a short test on desktop Chrome/Edge. Model inference and complete video export have not yet been tested on a real browser/device.
+- No automatic photorealistic image or motion-video generation, stock retrieval, or word-level subtitle timing in this version. Uploaded video audio is muted; narration and optional background music provide the audio track.
+- Script splitter and JavaScript syntax checked. The other ThumbSync workspaces are unchanged.
