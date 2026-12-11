@@ -59,3 +59,6 @@ Open [the standalone workspace](script-to-video/index.html) or the published Pag
 - 720p/1080p landscape, portrait and square; MP4 if the browser supports its encoder, otherwise WebM. Export records in real time, so keep the tab visible. Start with a short test on desktop Chrome/Edge. Model inference and complete video export have not yet been tested on a real browser/device.
 - No automatic photorealistic image or motion-video generation, stock retrieval, or word-level subtitle timing in this version. Uploaded video audio is muted; narration and optional background music provide the audio track.
 - Script splitter and JavaScript syntax checked. The other ThumbSync workspaces are unchanged.
+
+### ScriptFilm v1.1 — responsiveness update
+AI voice inference runs in a dedicated module Web Worker, with single-thread WASM settings when exposed by the library. Cancel terminates the worker; loading and per-scene generation have timeouts. Model processing can still be slow or memory intensive. Use uploaded narration (MP3/WAV/M4A) or silent mode to bypass the model. Uploaded narration uses approximate scene durations proportional to word counts, not speech alignment. Both scripts pass syntax validation; live model inference and recording remain unverified on a real device. Start at 720p with one short scene.
