@@ -16,7 +16,7 @@ const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext
 let scenes=[],busy=false,cancelled=false,tts=null,outputURL=null,srtURL=null;
 const palettes={business:['#071322','#142f45','#56e0bb','#f2f7fa'],cinema:['#130d1b','#422a31','#ffbc70','#fff2de'],tech:['#061128','#153d65','#72b8ff','#e5f3ff'],light:['#e7edf4','#ccd8e7','#126d69','#10243a']};
 const words=s=>s.trim().split(/\s+/).filter(Boolean);
-function splitScript(s){const out=[];for(const p of s.trim().split(/\n+/)){const sentences=p.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g)||[p];for(const sentence of sentences){const w=words(sentence);for(let i=0;i<w.length;i+=23)out.push(w.slice(i,i+23).join(' '));}}return out.filter(Boolean)}
+function splitScript(s){const out=[];for(const p of s.trim().split(/\n+/)){const sentences=p.split(/(?<=[.!?])\s+/);for(const sentence of sentences){const w=words(sentence);for(let i=0;i<w.length;i+=23)out.push(w.slice(i,i+23).join(' '));}}return out.filter(Boolean)}
 function headline(t){return words(t).slice(0,7).join(' ').replace(/[.,!?;:]+$/,'')}
 function status(t,p){$('status').textContent=t;if(p!==undefined)$('progress').value=p}
 function size(){let h=Number($('res').value),w=Math.round(h*16/9/2)*2;if($('ratio').value==='9:16')[w,h]=[h,w];if($('ratio').value==='1:1')w=h;canvas.width=w;canvas.height=h}
