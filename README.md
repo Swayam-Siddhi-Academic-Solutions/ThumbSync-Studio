@@ -62,3 +62,12 @@ Open [the standalone workspace](script-to-video/index.html) or the published Pag
 
 ### ScriptFilm v1.1 — responsiveness update
 AI voice inference runs in a dedicated module Web Worker, with single-thread WASM settings when exposed by the library. Cancel terminates the worker; loading and per-scene generation have timeouts. Model processing can still be slow or memory intensive. Use uploaded narration (MP3/WAV/M4A) or silent mode to bypass the model. Uploaded narration uses approximate scene durations proportional to word counts, not speech alignment. Both scripts pass syntax validation; live model inference and recording remain unverified on a real device. Start at 720p with one short scene.
+
+
+## Video Stitcher (v3.5)
+Open https://swayam-siddhi-academic-solutions.github.io/ThumbSync-Studio/video-stitcher/ after Pages deploys, or use the new Video Stitcher link on the homepage. ScriptFilm Studio is now also linked from the homepage.
+
+- Add up to 60 local videos, preview, reorder, remove or sort naturally by filename. Direct cuts join them in order using continuous output timestamps.
+- 720p/1080p, landscape/portrait/square, 24/30 FPS, crop or preserve framing, standard/high bitrate. Media is re-encoded; not a lossless stream-copy tool. Original audio is optional and resampled to 48 kHz stereo, with silence for clips without sound. VR metadata is not retained.
+- Uses Mediabunny 1.66.5 with browser WebCodecs; MP4 H.264/AAC if supported or WebM VP9/VP8 + Opus. No inference models, uploads or paid API. Input format support depends on decoder availability. Desktop Chrome/Edge over HTTPS recommended.
+- Maximum 15 minutes and estimated 650 MB output per export (memory target). Lower quality or split larger projects. Syntax checked; end-to-end encoding and audio synchronization require real browser testing.
