@@ -61,7 +61,7 @@ async function fastJoin(){
   }
   $('estimate').textContent='Total duration: '+durationLabel(offset)+' · Approximate output: '+(size/1048576).toFixed(1)+' MB (original streams)';
   let target;if(disk){say('Compatible clips. Click Choose file & start.');handle=await chooseSave('mp4');check();writer=await handle.createWritable();check();target=new lib.StreamTarget(new WritableStream({write:chunk=>writer.write(chunk)}),{chunked:true})}else target=new lib.BufferTarget();
-  output=new lib.Output({format:new lib.Mp4OutputFormat({fastStart:disk?false:'in-memory'}),target});
+  output=new lib.Output({format:new lib.Mp4OutputFormat({fastStart:false}),target});
   const video=new lib.EncodedVideoPacketSource('avc'),audio=clips[0].as?new lib.EncodedAudioPacketSource('aac'):null;output.addVideoTrack(video);if(audio)output.addAudioTrack(audio);await output.start();let elapsed=0,bytes=0;
   for(let i=0;i<clips.length;i++){
    check();const clip=clips[i];
