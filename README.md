@@ -74,3 +74,11 @@ Open https://swayam-siddhi-academic-solutions.github.io/ThumbSync-Studio/video-s
 
 ### Video Stitcher v1.2 — fast join
 Default Fast join + Browser download copies compatible H.264/AAC streams into a single MP4 using packet timestamps, preserving encoded quality and original dimensions. Checks decoder configurations, audio presence, rotation and first keyframe before copying; incompatible clips require Re-encode. Browser mode avoids the File System Access quota path but retains a 650 MB input safety limit and needs sufficient RAM. Output size is roughly the total source size. Re-encode + Compact + Browser download is the fallback for mismatched clips. Direct disk saving can still hit browser or OS quota limits. Syntax validated; browser playback and synchronization across actual clips remain unverified.
+
+
+## Video Background Studio (ThumbSync v3.6)
+Open https://swayam-siddhi-academic-solutions.github.io/ThumbSync-Studio/video-background/ after Pages deployment, or choose Video Background Studio on the homepage.
+- Upload a local talking-head clip. MediaPipe Tasks Vision 0.10.21 SelfieSegmenter (square) separates person/background on-device. CPU default; GPU experimental. First use downloads runtime and lightweight model. The model does not regenerate facial features; imperfect masks may affect hair, shoulders, accessories and fast motion.
+- Five illustrated studio sets, original background blur, or a custom photo. Adjust confidence threshold, softness, temporal smoothing and background blur; preview the current source frame before rendering.
+- Original aspect ratio, up to 1280 or 1920 long-edge pixels without upscaling, 24/30 FPS. Offline timestamp-based Mediabunny/WebCodecs output, MP4 if supported or WebM; original audio optional. Start with a 5–10 second HD clip. Maximum 300 seconds and 200 MB estimated output per export; split longer clips and join in Video Stitcher.
+- Syntax validation and homepage link checked; live model loading, mask quality, end-to-end encoding and audio sync remain unverified on a real browser. No paid API or video upload.
