@@ -85,3 +85,11 @@ Open https://swayam-siddhi-academic-solutions.github.io/ThumbSync-Studio/video-b
 
 ### Video Background Studio v1.2
 Custom background photo chooser is now prominent, with preview, reselect button, fit/crop, 100–200% zoom and horizontal/vertical position. Optional speech cleanup uses an independent worker for spectral noise reduction, 75 Hz rumble filtering, compression and adjustable output gain. Preview eight seconds of enhanced audio before rendering. Enhancement downmixes to 48 kHz mono; uncheck it to retain original audio without these effects. Best for steady background noise, not overlapping speech or strong echo. Synthetic noise/tone test and JS syntax passed; browser integration and final AV sync still require real-device testing. Existing export caps remain unchanged.
+
+### Background & Audio Studio v1.3 (ThumbSync v3.8)
+- Compact desktop console: source/export and side-by-side monitors above four simultaneous control panels (background, lighting, DSLR look, audio). Sticky actions; narrower screens wrap naturally and may scroll.
+- Charcoal, matte grey and dark-grey backgrounds; optional red/blue glows, custom photo fitting, blur and mask adjustment. One-click Cinematic Neon and Natural look controls.
+- Person-mask-based simulated relighting: red rim on left, blue fill on right, central key, highlight, shadow fill, spread and softness. Subject bounds track each frame. Lighting changes the original pixels, not generated facial identity.
+- DSLR-style processing: adjustable spatial denoise, detail, sharpening, clarity, contrast, color, highlight roll-off, optional color-based skin smoothing and background depth blur. Off, Low, Medium, High, Cinematic Portrait and Custom settings. Cannot recover missing optical detail or true 3D lighting.
+- Existing local audio cleanup and audio preview retained. Same 5-minute / 200 MB estimated export cap. Processing can be slower than real time, especially Full HD.
+- JS syntax, control ID references, and synthetic directional lighting/bypass checks passed. Real-browser layout, segmentation quality, playback and rendering remain unverified.
