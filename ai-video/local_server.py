@@ -3,6 +3,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
+import argparse
 import http.client
 import re
 import shutil
@@ -74,12 +75,18 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
         except (OSError, ValueError, http.client.HTTPException) as exc:
-            self.send_error(502, "ComfyUI is not reachable on 127.0.0.1:8188")
+            self.send_error(502, f"ComfyUI is not reachable on 127.0.0.1:{COMFY_PORT}")
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--comfy-port", type=int, default=8188, help="Local ComfyUI port")
+    args = parser.parse_args()
+    if not 1 <= args.comfy_port <= 65535 or args.comfy_port == PORT:
+        parser.error("Choose a valid ComfyUI port other than 8765")
+    COMFY_PORT = args.comfy_port
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print("ThumbSync AI Video:", ORIGIN, flush=True)
-    print("Start ComfyUI separately on 127.0.0.1:8188. Ctrl+C to stop.", flush=True)
+    print(f"Start ComfyUI separately on 127.0.0.1:{COMFY_PORT}. Ctrl+C to stop.", flush=True)
     webbrowser.open(ORIGIN)
     try:
         server.serve_forever()
