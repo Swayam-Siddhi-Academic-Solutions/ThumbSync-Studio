@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ScriptFilm Studio v2.0</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ScriptFilm Studio v2.1</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#142034;--muted:#a8b6cd;--accent:#56e0bb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f1f5fa;font:15px system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}a{color:var(--accent)}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-2px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}p,small{color:var(--muted);line-height:1.55}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.panel{background:var(--panel);border:1px solid #263750;border-radius:16px;padding:20px;margin:16px 0}.layout .panel{margin:0}label{display:block;font-weight:650;margin:12px 0 6px}input,textarea,select,button{font:inherit}textarea,input:not([type=checkbox]),select{width:100%;background:#0d1727;color:#fff;border:1px solid #3b4b65;border-radius:9px;padding:10px}textarea{resize:vertical;min-height:112px}button,.button{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#06231b;font-weight:750;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:#293c56;color:white}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.scene{padding:12px;border:1px solid #35455f;border-radius:12px;margin:10px 0}.scene textarea{min-height:70px}.scene header{color:var(--accent)}[hidden]{display:none!important}canvas,video{max-width:100%;max-height:65vh;display:block;margin:12px auto;background:#070d18;border-radius:9px}progress{width:100%;accent-color:var(--accent)}#status{white-space:pre-wrap;overflow-wrap:anywhere}#scenes{max-height:680px;overflow:auto;padding-right:4px}.note{font-size:13px}.check{display:flex;align-items:center;gap:8px}.check input{width:auto}@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:14px}.panel{padding:15px}}
 </style><link rel="stylesheet" href="../studio-console.css?v=4.0"></head><body><main>
-<header><div><small>THUMBSYNC STUDIO / CREATOR TOOLS · V2.0 / CONSOLE V4.0</small><h1>ScriptFilm Studio</h1><p>Text script → narrated scenes → video. No paid API required.</p></div><a href="../">← Back to ThumbSync</a></header>
+<header><div><small>THUMBSYNC STUDIO / CREATOR TOOLS · V2.1 / CONSOLE V4.0</small><h1>ScriptFilm Studio</h1><p>Text script → narrated scenes → video. No paid API required.</p></div><a href="../">← Back to ThumbSync</a></header>
 <div class="layout"><section class="panel"><h2>01 / Write your story</h2><label for="title">Video title</label><input id="title" value="How hotels make money" maxlength="100"><label for="script">Narration script (English)</label><textarea id="script" rows="8" placeholder="Paste your script here.">A hotel can look busy and still struggle to make a profit. The real business starts with room occupancy, average room rates and the cost of running each room. Imagine a hotel with 50 rooms. At 70% occupancy, it sells about 35 rooms per night. Revenue also comes from food, events and other services. But rent, salaries, utilities and commissions can quickly reduce the margin. The secret is managing revenue and costs together.</textarea>
 <div class="two"><div><label for="ratio">Video format</label><select id="ratio"><option value="16:9">YouTube landscape 16:9</option><option value="9:16">Shorts portrait 9:16</option><option value="1:1">Square 1:1</option></select></div><div><label for="res">Resolution</label><select id="res"><option value="720">HD 720</option><option value="1080">Full HD 1080</option></select></div><div><label for="voice">Narrator</label><select id="voice"><option value="am_michael">Michael · US male</option><option value="af_heart">Heart · US female</option><option value="bm_george">George · UK male</option><option value="bf_emma">Emma · UK female</option><option value="upload">Use uploaded narration</option><option value="none">Silent / captions only</option></select></div><div><label for="theme">Visual theme</label><select id="theme"><option value="business">Business documentary</option><option value="cinema">Cinematic amber</option><option value="tech">Technology blue</option><option value="light">Editorial light</option></select></div></div>
 <label for="narration">Optional recorded narration (MP3/WAV/M4A)</label><input id="narration" type="file" accept="audio/*"><p class="note">Select “Use uploaded narration” to bypass the AI model. Scene timings are estimated from word counts in this mode.</p><label for="music">Optional background music (licensed audio)</label><input id="music" type="file" accept="audio/*"><label for="volume">Music volume (0–30%)</label><input id="volume" type="number" min="0" max="30" value="8"><label class="check"><input id="captions" type="checkbox" checked> Burn in scene captions</label>
@@ -18,11 +18,11 @@
 <label class="check"><input id="imageOnly" type="checkbox" checked> Clean cinematic visuals (hide scene title on imported media)</label>
 <p class="note">Review the scene thumbnails and choose different media from the library if needed. Bonus thumbnails are excluded from automatic assignment. Import limit: 250 MB compressed per ZIP, 300 MB expanded media per project. Standard ZIP (stored or deflate) only; no encrypted or ZIP64 files.</p></section>
 <div id="scenes"></div></section>
-<section class="panel"><h2>03 / Preview and export</h2><canvas id="canvas" width="1280" height="720"></canvas><div class="actions"><button id="preview" class="secondary">Preview first scene</button><button id="render">Generate video</button><button id="cancel" class="secondary" disabled>Cancel</button></div><progress id="progress" value="0" max="100"></progress><p id="status" role="status">Create scenes to begin.</p><div id="downloads" class="actions"></div><video id="result" controls playsinline hidden></video><p class="note">Desktop Chrome or Edge recommended. Neural voice uses Kokoro in a separate browser worker; first use downloads model files. Cancel stops the worker immediately. If AI is too slow, select uploaded narration or silent mode. Keep the tab open and visible during recording. MP4 when supported, otherwise WebM. Use silent mode if your device cannot load the model. ZIP files and individual media are imported locally. No image-generation engine or large image model is required. Your browser must support ZIP deflate decompression; desktop Chrome or Edge is recommended.</p>
+<section class="panel"><h2>03 / Preview and export</h2><canvas id="canvas" width="1280" height="720"></canvas><div class="actions"><button id="preview" class="secondary">Preview first scene</button><button id="render">Generate video</button><button id="renderAudio" class="secondary">Generate narration only</button><button id="cancel" class="secondary" disabled>Cancel</button></div><label for="exportFormat">Export format</label><select id="exportFormat"><option value="webm">WebM · recommended for long narration</option><option value="mp4">MP4 · where supported</option></select><progress id="progress" value="0" max="100"></progress><p id="status" role="status">Create scenes to begin.</p><div id="audioDownloads" class="actions"></div><audio id="audioResult" controls hidden style="width:100%"></audio><div id="downloads" class="actions"></div><video id="result" controls playsinline hidden></video><p class="note">Desktop Chrome or Edge recommended. Neural voice uses Kokoro in a separate browser worker; first use downloads model files. Cancel stops the worker immediately. If AI is too slow, select uploaded narration or silent mode. Keep this tab open and visible during recording. Full narration is assembled before export; you can listen to or download the WAV even if the video export fails. Choose WebM for long recordings or MP4 if supported by your browser. A fallback format is used if the selected encoder is unavailable. Use silent mode if your device cannot load the model. ZIP files and individual media are imported locally. No image-generation engine or large image model is required. Your browser must support ZIP deflate decompression; desktop Chrome or Edge is recommended.</p>
 </section></div></main>
 <script type="module">
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d'),sample=$('script').value;
-let scenes=[],busy=false,cancelled=false,voiceWorker=null,voiceReject=null,voiceTimer=null,voiceId=0,voiceReady=false,outputURL=null,srtURL=null;
+let scenes=[],busy=false,cancelled=false,voiceWorker=null,voiceReject=null,voiceTimer=null,voiceId=0,voiceReady=false,outputURL=null,srtURL=null,narrationURL=null,narrationCache=null;
 let library=[],importing=false,importCancelled=false,previewIndex=0; const MAX_MEDIA=300*1024*1024;
 const palettes={business:['#071322','#142f45','#56e0bb','#f2f7fa'],cinema:['#130d1b','#422a31','#ffbc70','#fff2de'],tech:['#061128','#153d65','#72b8ff','#e5f3ff'],light:['#e7edf4','#ccd8e7','#126d69','#10243a']};
 const words=s=>s.trim().split(/\s+/).filter(Boolean);
@@ -143,39 +143,133 @@ function stamp(sec){const n=Math.round(sec*1000);return [Math.floor(n/3600000),M
 function link(name,url,filename){const a=document.createElement('a');a.className='button';a.textContent=name;a.href=url;a.download=filename;$('downloads').append(a)}
 function check(){if(cancelled)throw Error('Cancelled.')}
 function lock(v){busy=v;document.querySelectorAll('input,select,textarea,button').forEach(e=>e.disabled=v);$('cancel').disabled=!v||importing;$('cancelImport').disabled=!importing;if(!v)show()}
-async function render(){if(busy)return;if(!scenes.length||scenes.some(s=>!s.text.trim())){status('Create scenes and fill every narration field.');return}if(!canvas.captureStream||!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext)){status('This browser cannot export video. Try desktop Chrome or Edge.');return}if(scenes.some(s=>words(s.text).length>100)){status('Keep each scene under 100 words for voice synthesis.');return}
-cancelled=false;lock(true);size();draw(scenes[0],0);let ac,stream,rec,raf,activeVideo,source,musicNode,narrationNode;
-try{ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const voice=$('voice').value,audios=[],durations=[];let music=null,narration=null;
-if($('music').files[0])music=await ac.decodeAudioData(await $('music').files[0].arrayBuffer());
-if(voice==='upload'){
-  const file=$('narration').files[0];if(!file)throw Error('Select a recorded narration audio file first.');
-  status('Decoding narration audio…',3);
-  narration=await ac.decodeAudioData(await file.arrayBuffer());
-  if(!Number.isFinite(narration.duration)||narration.duration<=0)throw Error('Narration is empty.');
-  const weights=scenes.map(s=>Math.max(1,words(s.text).length)),sum=weights.reduce((a,b)=>a+b,0);
-  for(const w of weights)durations.push(narration.duration*w/sum);
-}else if(voice!=='none'){
+function assembleNarration(ac,audios,durations){
+  if(!audios.length||audios.length!==durations.length)throw Error('Incomplete narration: expected audio for every scene.');
+  const rate=24000,total=durations.reduce((a,b)=>a+b,0);
+  if(!Number.isFinite(total)||total<=0||total>900)throw Error('Limit: 15 minutes per export. Split your script.');
+  const master=ac.createBuffer(1,Math.ceil(total*rate),rate),out=master.getChannelData(0);
+  let seconds=0;
+  for(let i=0;i<audios.length;i++){
+    const b=audios[i],src=b.getChannelData(0),at=Math.round(seconds*rate);
+    if(!src.length||!Number.isFinite(b.duration)||b.duration<=0)throw Error('Empty audio in scene '+(i+1));
+    const len=Math.min(out.length-at,Math.round(b.duration*rate));
+    if(b.sampleRate===rate)out.set(src.subarray(0,Math.min(len,src.length)),at);
+    else for(let j=0;j<len;j++){const pos=j*b.sampleRate/rate,k=Math.min(src.length-1,Math.floor(pos)),next=Math.min(src.length-1,k+1);out[at+j]=src[k]+(src[next]-src[k])*(pos-k)}
+    seconds+=durations[i];
+  }
+  return master;
+}
+function wavBlob(buffer){
+  const channels=buffer.numberOfChannels,rate=buffer.sampleRate,frames=buffer.length,bytes=frames*channels*2;
+  const data=new ArrayBuffer(44+bytes),v=new DataView(data),pcm=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));
+  const ascii=(offset,str)=>{for(let i=0;i<str.length;i++)v.setUint8(offset+i,str.charCodeAt(i))};
+  ascii(0,'RIFF');v.setUint32(4,36+bytes,true);ascii(8,'WAVE');ascii(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);ascii(36,'data');v.setUint32(40,bytes,true);
+  let offset=44;
+  for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){const x=Math.max(-1,Math.min(1,pcm[c][i]||0));v.setInt16(offset,Math.round(x<0?x*32768:x*32767),true);offset+=2}
+  return new Blob([data],{type:'audio/wav'});
+}
+function outputName(){return ($('title').value||'script-film').replace(/[^\w-]+/g,'-').slice(0,90)||'script-film'}
+function publishNarration(buffer){
+  if(narrationURL)URL.revokeObjectURL(narrationURL);
+  narrationURL=URL.createObjectURL(wavBlob(buffer));
+  const audio=$('audioResult');audio.src=narrationURL;audio.hidden=false;
+  const box=$('audioDownloads'),a=document.createElement('a');a.className='button';a.textContent='Download full narration WAV';a.href=narrationURL;a.download=outputName()+'-narration.wav';box.replaceChildren(a);
+}
+async function prepareNarration(ac,voice){
+  const durations=[];
+  if(voice==='none'){
+    for(const s of scenes)durations.push(Math.max(3,words(s.text).length/2.5));
+    return {narration:null,durations};
+  }
+  if(voice==='upload'){
+    const file=$('narration').files[0];if(!file)throw Error('Select a recorded narration audio file first.');
+    status('Decoding complete uploaded narration…',3);
+    const narration=await ac.decodeAudioData(await file.arrayBuffer());
+    if(!Number.isFinite(narration.duration)||narration.duration<=0)throw Error('Narration is empty.');
+    if(narration.duration>900)throw Error('Limit: 15 minutes per export. Split your narration.');
+    const weights=scenes.map(s=>Math.max(1,words(s.text).length)),sum=weights.reduce((a,b)=>a+b,0);
+    for(const w of weights)durations.push(narration.duration*w/sum);
+    return {narration,durations};
+  }
+  const key=JSON.stringify([voice,scenes.map(s=>s.text)]);
+  if(narrationCache?.key===key)return {narration:narrationCache.narration,durations:narrationCache.durations.slice()};
+  narrationCache=null;
+  const audios=[];
   status('Loading AI voice model in background worker…',1);
   await initVoice();check();
   for(let i=0;i<scenes.length;i++){
     check();status('Generating narration '+(i+1)+' / '+scenes.length+' · AI worker active (Cancel available)',5+35*i/scenes.length);
-    const raw=await voiceRequest('generate',{text:scenes[i].text,voice});
-    check();
-    if(!raw.audio?.length)throw Error('Voice model returned empty audio');
+    let raw;
+    for(let attempt=0;attempt<2;attempt++){
+      raw=await voiceRequest('generate',{text:scenes[i].text,voice});check();
+      let peak=0,valid=!!raw.audio?.length;
+      if(valid)for(let j=0;j<raw.audio.length;j++){const x=raw.audio[j];if(!Number.isFinite(x)){valid=false;break}peak=Math.max(peak,Math.abs(x))}
+      if(valid&&peak>0.0001)break;
+      if(attempt===1)throw Error('Voice model returned empty or silent audio for scene '+(i+1)+'. No incomplete video was exported.');
+      status('Retrying silent narration segment '+(i+1)+' / '+scenes.length+'…');
+    }
     const buf=ac.createBuffer(1,raw.audio.length,raw.rate||24000);
     buf.copyToChannel(raw.audio,0);audios.push(buf);durations.push(Math.max(2.2,buf.duration+.38));
   }
-}else for(const s of scenes)durations.push(Math.max(3,words(s.text).length/2.5));
-stopVoice();check();const total=durations.reduce((a,b)=>a+b,0);if(total>900)throw Error('Limit: 15 minutes per export. Split your script.');
-const dest=ac.createMediaStreamDestination();stream=canvas.captureStream(24);if(voice!=='none'||music)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-const types=stream.getAudioTracks().length?['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const mime=types.find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw Error('No compatible video encoder found');rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond: Number($('res').value)===1080?6500000:3500000});
-const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const done=new Promise((ok,bad)=>{rec.onstop=ok;rec.onerror=e=>bad(e.error||Error('Video encoder failed'))});done.catch(()=>{});
-draw(scenes[0],0);rec.start(1000);await ac.resume();const start=ac.currentTime+.12;
-if(narration){narrationNode=ac.createBufferSource();narrationNode.buffer=narration;narrationNode.connect(dest);narrationNode.start(start)}
-if(music){musicNode=ac.createBufferSource();musicNode.buffer=music;musicNode.loop=true;const gain=ac.createGain();gain.gain.value=Math.max(0,Math.min(30,Number($('volume').value)||0))/100;musicNode.connect(gain).connect(dest);musicNode.start(start);musicNode.stop(start+total)}
-let offset=0;for(let i=0;i<scenes.length;i++){check();const s=scenes[i],from=start+offset,end=from+durations[i];if(activeVideo)activeVideo.pause();activeVideo=s.media?.tagName==='VIDEO'?s.media:null;if(activeVideo){activeVideo.currentTime=0;await activeVideo.play().catch(()=>{})}if(audios[i]){source=ac.createBufferSource();source.buffer=audios[i];source.connect(dest);source.start(Math.max(ac.currentTime,from));}
-await new Promise((ok,bad)=>{function tick(){if(cancelled){bad(Error('Cancelled.'));return}const elapsed=ac.currentTime-from,p=Math.max(0,Math.min(1,elapsed/durations[i]));draw(s,i,p);status('Recording scene '+(i+1)+' / '+scenes.length+' · '+Math.floor((offset+Math.max(0,elapsed)))+' / '+Math.ceil(total)+' seconds',40+59*(offset+p*durations[i])/total);if(ac.currentTime>=end)ok();else raf=requestAnimationFrame(tick)}tick()});offset+=durations[i]}
-if(activeVideo)activeVideo.pause();rec.stop();await done;check();const type=rec.mimeType||mime,blob=new Blob(chunks,{type});if(!blob.size)throw Error('Empty video output');const ext=type.includes('mp4')?'mp4':'webm',name=($('title').value||'script-film').replace(/[^\w-]+/g,'-').slice(0,90)||'script-film';if(outputURL)URL.revokeObjectURL(outputURL);if(srtURL)URL.revokeObjectURL(srtURL);outputURL=URL.createObjectURL(blob);let t=.12;const subs=scenes.map((s,i)=>{const from=t;t+=durations[i];return (i+1)+'\n'+stamp(from)+' --> '+stamp(t)+'\n'+s.text+'\n'}).join('\n');srtURL=URL.createObjectURL(new Blob([subs],{type:'text/plain;charset=utf-8'}));$('downloads').replaceChildren();link('Download '+ext.toUpperCase(),outputURL,name+'.'+ext);link('Download SRT',srtURL,name+'.srt');$('result').src=outputURL;$('result').hidden=false;status('Video complete · '+Math.round(total)+' seconds · '+(blob.size/1048576).toFixed(1)+' MB',100)
-}catch(e){status((e.message||String(e))+'\nIf AI voice fails, retry a shorter script, upload narration or select silent mode.',0)}finally{stopVoice();try{if(narrationNode)narrationNode.stop()}catch{}if(raf)cancelAnimationFrame(raf);if(activeVideo)activeVideo.pause();try{if(source)source.stop()}catch{}try{if(musicNode)musicNode.stop()}catch{}if(rec&&rec.state!=='inactive')try{rec.stop()}catch{}if(stream)stream.getTracks().forEach(t=>t.stop());if(ac)await ac.close().catch(()=>{});lock(false)}}
-$('importPacks').onclick=importPacks;$('remapMedia').onclick=matchMedia;$('clearLibrary').onclick=clearLibrary;$('cancelImport').onclick=()=>{importCancelled=true;importStatus('Cancelling import…')};$('build').onclick=build;$('sample').onclick=()=>{$('script').value=sample;$('title').value='How hotels make money';build()};$('preview').onclick=()=>{previewIndex=0;preview()};$('render').onclick=render;$('cancel').onclick=()=>{cancelled=true;stopVoice('Cancelled.');status('Cancelling…')};for(const id of ['ratio','res','theme','captions','imageOnly'])$(id).onchange=preview;build();
+  stopVoice();check();status('Assembling complete narration from all '+audios.length+' scenes…',40);
+  const narration=assembleNarration(ac,audios,durations);
+  narrationCache={key,narration,durations:durations.slice()};
+  return {narration,durations};
+}
+async function render(audioOnly=false){
+ if(busy)return;
+ if(!scenes.length||scenes.some(s=>!s.text.trim())){status('Create scenes and fill every narration field.');return}
+ if(!(window.AudioContext||window.webkitAudioContext)||(!audioOnly&&(!canvas.captureStream||!window.MediaRecorder))){status('This browser cannot export. Try desktop Chrome or Edge.');return}
+ const voice=$('voice').value;
+ if(audioOnly&&voice==='none'){status('Select a narrator or upload an audio file first.');return}
+ if(voice!=='upload'&&voice!=='none'&&scenes.some(s=>words(s.text).length>100)){status('Keep each scene under 100 words for voice synthesis.');return}
+ cancelled=false;$('audioResult').pause();lock(true);size();draw(scenes[0],0);
+ let ac,stream,rec,raf,activeVideo,musicNode,narrationNode;
+ try{
+  ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  const prepared=await prepareNarration(ac,voice);check();
+  const {narration,durations}=prepared,total=durations.reduce((a,b)=>a+b,0);
+  if(!Number.isFinite(total)||total<=0||total>900)throw Error('Limit: 15 minutes per export. Split your script.');
+  if(narration){
+    publishNarration(narration);
+    status('Full narration ready · '+Math.round(narration.duration)+' seconds across '+scenes.length+' scenes. '+(audioOnly?'Listen below or download the WAV.':'Preparing video export…'),audioOnly?100:40);
+  }
+  if(audioOnly)return;
+  let music=null;
+  if($('music').files[0])music=await ac.decodeAudioData(await $('music').files[0].arrayBuffer());
+  const dest=ac.createMediaStreamDestination();stream=canvas.captureStream(24);
+  if(narration||music)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const hasAudio=stream.getAudioTracks().length>0,webm=hasAudio?['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm']:['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'],mp4=hasAudio?['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4']:['video/mp4'];
+  const types=$('exportFormat').value==='mp4'?[...mp4,...webm]:[...webm,...mp4];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw Error('No compatible video encoder found');
+  rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Number($('res').value)===1080?6500000:3500000,audioBitsPerSecond:128000});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const done=new Promise((ok,bad)=>{rec.onstop=ok;rec.onerror=e=>bad(e.error||Error('Video encoder failed'))});done.catch(()=>{});
+  if(narration){narrationNode=ac.createBufferSource();narrationNode.buffer=narration;narrationNode.connect(dest)}
+  if(music){musicNode=ac.createBufferSource();musicNode.buffer=music;musicNode.loop=true;const gain=ac.createGain();gain.gain.value=Math.max(0,Math.min(30,Number($('volume').value)||0))/100;musicNode.connect(gain).connect(dest)}
+  draw(scenes[0],0);await ac.resume();rec.start(1000);
+  const start=ac.currentTime+.15;
+  if(narrationNode)narrationNode.start(start);
+  if(musicNode){musicNode.start(start);musicNode.stop(start+total)}
+  // Narration is a continuous buffer scheduled once; visual playback never controls speech.
+  let offset=0;
+  for(let i=0;i<scenes.length;i++){
+    check();const s=scenes[i],from=start+offset,end=from+durations[i];
+    if(activeVideo)activeVideo.pause();activeVideo=s.media?.tagName==='VIDEO'?s.media:null;
+    if(activeVideo){try{activeVideo.currentTime=Math.min(Math.max(0,ac.currentTime-from),Math.max(0,(activeVideo.duration||0)-.05));activeVideo.play().catch(()=>{})}catch{}}
+    await new Promise((ok,bad)=>{function tick(){try{check();const elapsed=ac.currentTime-from,p=Math.max(0,Math.min(1,elapsed/durations[i]));draw(s,i,p);status('Recording scene '+(i+1)+' / '+scenes.length+' · '+Math.floor(offset+Math.max(0,Math.min(durations[i],elapsed)))+' / '+Math.ceil(total)+' seconds. Keep this tab visible.',40+59*(offset+p*durations[i])/total);if(ac.currentTime>=end)ok();else raf=requestAnimationFrame(tick)}catch(e){bad(e)}}tick()});
+    offset+=durations[i];
+  }
+  // Give the recorder time to receive the final audio samples before stopping.
+  await new Promise((ok,bad)=>{function tail(){try{check();if(ac.currentTime>=start+Math.max(total,narration?.duration||0)+.20)ok();else raf=requestAnimationFrame(tail)}catch(e){bad(e)}}tail()});
+  if(activeVideo)activeVideo.pause();rec.stop();await done;check();
+  const type=rec.mimeType||mime,blob=new Blob(chunks,{type});if(!blob.size)throw Error('Empty video output');
+  const ext=type.includes('mp4')?'mp4':'webm',name=outputName();
+  if(outputURL)URL.revokeObjectURL(outputURL);if(srtURL)URL.revokeObjectURL(srtURL);outputURL=URL.createObjectURL(blob);
+  let t=.15;const subs=scenes.map((s,i)=>{const from=t;t+=durations[i];return (i+1)+'\n'+stamp(from)+' --> '+stamp(t)+'\n'+s.text+'\n'}).join('\n');
+  srtURL=URL.createObjectURL(new Blob([subs],{type:'text/plain;charset=utf-8'}));$('downloads').replaceChildren();link('Download '+ext.toUpperCase(),outputURL,name+'.'+ext);link('Download SRT',srtURL,name+'.srt');$('result').src=outputURL;$('result').hidden=false;status('Video complete · '+Math.round(total)+' seconds · '+(blob.size/1048576).toFixed(1)+' MB'+(narration?' · Full narration WAV available':''),100);
+ }catch(e){status((e.message||String(e))+'\nIf narration was completed, use the separate WAV download above. If AI voice fails, retry a shorter scene or upload narration.',0)}
+ finally{stopVoice();try{if(narrationNode)narrationNode.stop()}catch{}if(raf)cancelAnimationFrame(raf);if(activeVideo)activeVideo.pause();try{if(musicNode)musicNode.stop()}catch{}if(rec&&rec.state!=='inactive')try{rec.stop()}catch{}if(stream)stream.getTracks().forEach(t=>t.stop());if(ac)await ac.close().catch(()=>{});lock(false)}
+}
+$('importPacks').onclick=importPacks;$('remapMedia').onclick=matchMedia;$('clearLibrary').onclick=clearLibrary;$('cancelImport').onclick=()=>{importCancelled=true;importStatus('Cancelling import…')};$('build').onclick=build;$('sample').onclick=()=>{$('script').value=sample;$('title').value='How hotels make money';build()};$('preview').onclick=()=>{previewIndex=0;preview()};$('render').onclick=()=>render(false);$('renderAudio').onclick=()=>render(true);$('cancel').onclick=()=>{cancelled=true;stopVoice('Cancelled.');status('Cancelling…')};for(const id of ['ratio','res','theme','captions','imageOnly'])$(id).onchange=preview;build();
 </script><script src="../studio-console.js?v=4.0"></script></body></html>
