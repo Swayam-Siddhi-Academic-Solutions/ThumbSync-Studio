@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Voice Studio · ThumbSync</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1220;--panel:#151d30;--edge:#303b54;--txt:#f6f8ff;--muted:#a8b4cd;--mint:#9ce7cf}*{box-sizing:border-box}body{background:var(--bg);color:var(--txt);margin:0;font:15px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}h1{margin:6px 0;font-size:clamp(32px,6vw,48px);letter-spacing:-1.3px;line-height:1.08}h2{font-size:19px;margin:0 0 10px}p{margin:9px 0 14px}.muted{color:var(--muted)}.tag{font-size:12px;letter-spacing:1.6px;color:var(--mint);text-transform:uppercase}.panel{padding:22px;border:1px solid var(--edge);background:var(--panel);border-radius:17px;margin-bottom:16px}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.panel.accent{border-color:#4f776c}a{color:var(--mint)}label{display:block;font-weight:650;margin:14px 0 5px}input,select,button{font:inherit;color:inherit}input[type=file],select{width:100%;background:#0d1220;border:1px solid #3b4762;padding:10px;border-radius:8px}input[type=file]{font-size:13px}input[type=checkbox]{accent-color:var(--mint)}.consent{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:500}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn,button{display:inline-flex;justify-content:center;align-items:center;border:0;background:var(--mint);color:#09251d;font-weight:750;padding:11px 16px;text-decoration:none;border-radius:9px;cursor:pointer}.secondary{background:#26334d;color:var(--txt);border:1px solid #3b4762}button:disabled{opacity:.5;cursor:not-allowed}audio{width:100%;margin-top:10px}.note{font-size:13px;color:var(--muted)}pre{padding:15px;background:#0d1220;border-radius:10px;border:1px solid var(--edge);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#status{white-space:pre-wrap;overflow-wrap:anywhere;min-height:45px}.error{color:#ffb4ac}.green{color:var(--mint)}[hidden]{display:none!important}#resultBlock{padding-top:10px}.pill{font-size:12px;color:var(--mint);border:1px solid #50766b;padding:4px 9px;border-radius:99px}.setup li{margin:.35rem 0}@media(max-width:690px){main{padding:20px 12px}.cols{grid-template-columns:1fr}.panel{padding:17px}}
+</style></head><body><main>
+<header><div><div class="tag">ThumbSync Studio · Neural voice conversion</div><h1>Neural Voice Studio</h1><p class="muted">Your Kannada / Kanglish performance, in a chosen female vocal identity.</p></div><a id="back" href="../">← Voice Changer</a></header>
+<section id="setup" class="panel accent setup" hidden>
+<h2>Run the local AI engine on your Mac</h2>
+<p>Unlike the browser filter, this workspace uses a neural model to re-create the voice using a short, authorized female reference. It does not turn your script into narration. Processing takes place on your computer after setup.</p>
+<p class="note">Recommended for an Apple Silicon Mac. The first installation and conversion download Python packages and model weights; inference can be slow on 8 GB memory. Kannada fidelity must be tested with a short preview.</p>
+<ol><li>Install Git, Python 3.10 and FFmpeg if not already present. With Homebrew installed, use:</li></ol>
+<pre>brew install git python@3.10 ffmpeg</pre>
+<p>Clone the ThumbSync project and run the installer once. If you already have the project, update the existing checkout instead.</p>
+<pre id="setupCmd">git clone https://github.com/Swayam-Siddhi-Academic-Solutions/ThumbSync-Studio.git
+cd ThumbSync-Studio
+bash voice-changer/neural/install-mac.sh</pre>
+<button id="copySetup" class="secondary">Copy setup commands</button>
+<p>After installation, start the local studio from the ThumbSync project folder:</p>
+<pre id="startCmd">bash voice-changer/neural/start-mac.sh</pre>
+<div class="actions"><button id="copyStart" class="secondary">Copy launch command</button><a class="btn" href="http://127.0.0.1:8766/">Open local Neural Voice Studio</a></div>
+<p class="note">The local studio is not a paid API and is not running on GitHub Pages. Keep its Terminal window open while converting. If the model has not been installed yet, the local link will not open.</p>
+<p><a href="https://github.com/Plachtaa/seed-vc" target="_blank" rel="noopener noreferrer">Seed-VC project</a> · <a href="https://github.com/Swayam-Siddhi-Academic-Solutions/ThumbSync-Studio/tree/main/voice-changer/neural" target="_blank" rel="noopener noreferrer">Companion source and setup guide</a></p>
+</section>
+<div id="studio" hidden>
+<div class="cols">
+<section>
+<div class="panel"><h2>1. Your original performance</h2><label for="source">Upload the unconverted audio</label><input id="source" type="file" accept="audio/*,.m4a,.wav,.mp3,.flac,.ogg,.webm"><div class="actions"><button id="record" class="secondary">Record microphone</button><button id="stopRecord" class="secondary" disabled>Stop recording</button></div><p id="sourceInfo" class="note">No recording selected. Source limit for full conversion: 5 minutes.</p><audio id="sourceAudio" controls hidden></audio></div>
+<div class="panel"><h2>2. Choose the female voice</h2><label for="reference">Female reference recording</label><input id="reference" type="file" accept="audio/*,.m4a,.wav,.mp3,.flac,.ogg,.webm"><audio id="referenceAudio" controls hidden></audio><p class="note">Use 10–25 seconds of clear natural speech, ideally Kannada or Kanglish and spoken in the tone you want for your channel. No music, echo or background voices. Reference must be 3–30 seconds.</p><label class="consent"><input id="consent" type="checkbox">I own this reference voice or have the speaker's permission to use it for these videos.</label></div>
+</section>
+<aside>
+<div class="panel accent"><h2>3. Neural conversion</h2><span class="pill" id="ready">Checking engine…</span><label for="quality">Processing quality</label><select id="quality"><option value="balanced">Balanced · 25 diffusion steps</option><option value="studio">Studio · 40 diffusion steps (slower)</option></select><div class="actions"><button id="preview" disabled>Preview first 15 seconds</button><button id="full" disabled>Convert full recording</button><button id="cancel" class="secondary" disabled>Cancel</button></div><p id="status" role="status" aria-live="polite">Connecting to the local engine…</p><div id="resultBlock" hidden><audio id="output" controls></audio><p id="outputInfo" class="note"></p><a id="download" class="btn" download="thumbsync-neural-voice.wav">Download converted WAV</a></div></div>
+<div class="panel"><h2>Recommended workflow</h2><p>Record your Kannada script naturally. Pick a warm, mature, consenting female reference for your channel. Preview a short segment before converting the full recording. Import the WAV in your video editor.</p><p class="note">This model can alter pronunciation, timing or delivery; quality depends on source language, input and reference. Do not advertise it as exact human voice reproduction. No recordings are sent to a hosted inference service by this companion; model files are downloaded on first use.</p></div>
+</aside></div></div>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id),token='__LOCAL_TOKEN__';
+const local=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&token!=='__'+'LOCAL_TOKEN__';
+if(!local){
+ $('setup').hidden=false;$('back').href='../';
+ async function copy(id,btn){try{await navigator.clipboard.writeText($(id).textContent);$(btn).textContent='Copied';setTimeout(()=>$(btn).textContent=btn==='copySetup'?'Copy setup commands':'Copy launch command',1700)}catch(e){$(btn).textContent='Select and copy the command above'}}
+ $('copySetup').onclick=()=>copy('setupCmd','copySetup');$('copyStart').onclick=()=>copy('startCmd','copyStart');
+}else{
+ $('studio').hidden=false;$('back').href='https://swayam-siddhi-academic-solutions.github.io/ThumbSync-Studio/voice-changer/';
+ let sourceFile=null,referenceFile=null,active=null,ready=false,busy=false,loading=false,recording=null,mic=null,chunks=[],timeLimit=null,sourceUrl=null,referenceUrl=null,outUrl=null,pollTimer=null;
+ const headers={'X-ThumbSync-Token':token};
+ function status(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
+ function controls(){const lock=busy||loading||!!recording;
+  $('source').disabled=lock;$('reference').disabled=lock;$('consent').disabled=lock;$('quality').disabled=lock;$('record').disabled=lock;$('stopRecord').disabled=!recording;
+  $('preview').disabled=lock||!ready||!sourceFile||!referenceFile||!$('consent').checked;$('full').disabled=$('preview').disabled;$('cancel').disabled=!active}
+ function clearResult(){if(outUrl)URL.revokeObjectURL(outUrl);outUrl=null;$('output').pause();$('output').removeAttribute('src');$('output').load();$('resultBlock').hidden=true;$('download').removeAttribute('href')}
+ function chooseSource(file){if(!file)return;sourceFile=file;if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(file);$('sourceAudio').src=sourceUrl;$('sourceAudio').hidden=false;$('sourceInfo').textContent=file.name;clearResult();controls()}
+ $('source').onchange=()=>chooseSource($('source').files[0]);
+ $('reference').onchange=()=>{const f=$('reference').files[0];if(!f)return;referenceFile=f;if(referenceUrl)URL.revokeObjectURL(referenceUrl);referenceUrl=URL.createObjectURL(f);$('referenceAudio').src=referenceUrl;$('referenceAudio').hidden=false;$('consent').checked=false;clearResult();controls()};
+ $('consent').onchange=controls;
+ function cleanMic(){if(timeLimit)clearTimeout(timeLimit);timeLimit=null;if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;recording=null;loading=false;controls()}
+ $('record').onclick=async()=>{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('Microphone is unavailable. Upload a recording instead.',true);return}
+ loading=true;controls();try{mic=await navigator.mediaDevices.getUserMedia({audio:true,video:false});const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(x=>MediaRecorder.isTypeSupported(x));const rec=new MediaRecorder(mic,mime?{mimeType:mime}:{});recording=rec;chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=()=>{cleanMic();status('Microphone capture failed.',true)};rec.onstop=()=>{const type=rec.mimeType||'audio/webm',ext=type.includes('mp4')?'m4a':'webm',f=new File(chunks,'original-recording.'+ext,{type});chunks=[];cleanMic();if(f.size){$('source').value='';chooseSource(f)}};rec.start(1000);loading=false;controls();$('sourceInfo').textContent='Recording… (maximum 5 minutes)';timeLimit=setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},300000)}catch(e){cleanMic();status('Microphone could not be opened: '+e.message,true)}};
+ $('stopRecord').onclick=()=>{if(recording?.state!=='inactive')recording?.stop()};
+ async function request(path,options={}){const res=await fetch(path,{...options,headers:{...headers,...(options.headers||{})}});if(!res.ok){let err;try{err=(await res.json()).error}catch{}throw Error(err||'HTTP '+res.status)}return res}
+ async function checkHealth(){try{const r=await request('/api/health');const j=await r.json();ready=j.ready;$('ready').textContent='Local neural engine ready';status('Upload your own voice and a permitted female reference.');controls()}catch(e){$('ready').textContent='Engine unavailable';status(e.message,true);controls()}}
+ async function begin(mode){if(busy||!sourceFile||!referenceFile||!$('consent').checked)return;busy=true;clearResult();controls();const body=new FormData();body.append('source',sourceFile);body.append('reference',referenceFile);body.append('mode',mode);body.append('quality',$('quality').value);body.append('consent','yes');status('Preparing the recordings…');
+  try{const r=await request('/api/convert',{method:'POST',body});active=(await r.json()).id;controls();await poll()}catch(e){busy=false;active=null;controls();status(e.message,true)}}
+ async function poll(){if(!active)return;try{const r=await request('/api/jobs/'+active);const j=await r.json();status(j.message+(j.elapsed!==undefined?'\nElapsed: '+j.elapsed+' seconds':''),j.status==='error');
+  if(j.status==='done'){const a=await request('/api/jobs/'+active+'/audio');outUrl=URL.createObjectURL(await a.blob());$('output').src=outUrl;$('download').href=outUrl;$('download').download=j.mode==='preview'?'thumbsync-neural-preview.wav':'thumbsync-neural-voice.wav';$('outputInfo').textContent='Duration: '+j.seconds.toFixed(1)+' seconds. '+(j.mode==='preview'?'Preview only.':'Full conversion.');$('resultBlock').hidden=false;active=null;busy=false;controls()}
+  else if(j.status==='error'||j.status==='cancelled'){active=null;busy=false;controls()}
+  else pollTimer=setTimeout(poll,1200);
+ }catch(e){active=null;busy=false;controls();status('Connection failed. Check the local server Terminal before starting again. '+e.message,true)}}
+ $('preview').onclick=()=>begin('preview');$('full').onclick=()=>begin('full');$('cancel').onclick=async()=>{if(!active)return;try{$('cancel').disabled=true;await request('/api/jobs/'+active+'/cancel',{method:'POST'});status('Cancelling conversion…')}catch(e){status(e.message,true);controls()}};
+ for(const id of ['sourceAudio','referenceAudio','output'])$(id).onplay=()=>{for(const other of ['sourceAudio','referenceAudio','output'])if(other!==id)$(other).pause()};
+ window.addEventListener('pagehide',()=>{if(mic)mic.getTracks().forEach(t=>t.stop());if(pollTimer)clearTimeout(pollTimer);for(const u of [sourceUrl,referenceUrl,outUrl])if(u)URL.revokeObjectURL(u)});
+ checkHealth();
+}
+</script></body></html>
