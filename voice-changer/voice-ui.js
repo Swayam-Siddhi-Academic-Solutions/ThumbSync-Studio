@@ -2,26 +2,26 @@
 const $=id=>document.getElementById(id);
 const rate=24000,maxSeconds=900;
 let input=null,sourceURL=null,resultURL=null,worker=null,recording=null,stream=null,frames=[],timer=null,started=0,busy=false,loading=false,sequence=0,recordPending=false;
-const presets={warm:{target:180,pitch:5.5,formant:10,desc:'Lower, warmer feminine register for calm documentary and long-form videos.'},natural:{target:195,pitch:7,formant:14,desc:'Balanced, feminine speaking tone for storytelling and YouTube commentary.'},bright:{target:215,pitch:8.5,formant:19,desc:'Higher, brighter tone for energetic intros and short videos.'}};
+const presets={warm:{target:170,pitch:4.5,formant:7,softness:90,desc:'Lower, warmer feminine register for calm documentary and long-form videos.'},natural:{target:180,pitch:5.5,formant:9,softness:75,desc:'Smoother, lower-register feminine tone for storytelling and YouTube commentary.'},bright:{target:200,pitch:7,formant:13,softness:55,desc:'Higher, brighter tone for energetic intros and short videos.'}};
 function showStatus(text,p){$('status').textContent=text;if(p!==undefined)$('progress').value=p}
 function setControls(){
  const locked=busy||loading||recordPending||!!recording;
  $('file').disabled=locked;$('record').disabled=locked;$('stopRecord').disabled=!recording;
  $('preview').disabled=locked||!input;$('convert').disabled=locked||!input;$('cancel').disabled=!busy;
- for(const el of document.querySelectorAll('[data-preset], #auto, #target, #pitch, #formant, #level'))el.disabled=locked;
+ for(const el of document.querySelectorAll('[data-preset], #auto, #target, #pitch, #formant, #softness, #level'))el.disabled=locked;
 }
 function updateLabels(){
- $('targetValue').value=$('target').value+' Hz';$('pitchValue').value=$('pitch').value+' semitones';$('formantValue').value=$('formant').value+'%';
+ $('targetValue').value=$('target').value+' Hz';$('pitchValue').value=$('pitch').value+' semitones';$('formantValue').value=$('formant').value+'%';$('softnessValue').value=$('softness').value+'%';
  $('targetControl').hidden=!$('auto').checked;$('pitchControl').hidden=$('auto').checked;
 }
 function choose(name){
- const p=presets[name];$('target').value=p.target;$('pitch').value=p.pitch;$('formant').value=p.formant;$('presetDesc').textContent=p.desc;
+ const p=presets[name];$('target').value=p.target;$('pitch').value=p.pitch;$('formant').value=p.formant;$('softness').value=p.softness;$('presetDesc').textContent=p.desc;
  for(const b of document.querySelectorAll('[data-preset]'))b.setAttribute('aria-pressed',String(b.dataset.preset===name));
  updateLabels();
 }
 function custom(){for(const b of document.querySelectorAll('[data-preset]'))b.setAttribute('aria-pressed','false');$('presetDesc').textContent='Custom voice settings';updateLabels()}
 for(const b of document.querySelectorAll('[data-preset]'))b.addEventListener('click',()=>choose(b.dataset.preset));
-for(const id of ['auto','target','pitch','formant'])$(id).addEventListener('input',custom);
+for(const id of ['auto','target','pitch','formant','softness'])$(id).addEventListener('input',custom);
 function slug(name){return (name||'recording').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,80)||'recording'}
 function duration(n){const s=Math.round(n/rate);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function wav(samples){
@@ -80,19 +80,19 @@ function convert(preview){
  if(!input||busy||loading||recording)return;
  busy=true;setControls();clearResult();$('original').pause();
  const source=input.audio.slice(0,preview?Math.min(input.audio.length,15*rate):input.audio.length);
- const opts={auto:$('auto').checked,target:Number($('target').value),pitch:Number($('pitch').value),formant:1+Number($('formant').value)/100,level:$('level').checked};
+ const opts={auto:$('auto').checked,target:Number($('target').value),pitch:Number($('pitch').value),formant:1+Number($('formant').value)/100,softness:Number($('softness').value)/100,level:$('level').checked};
  showStatus('Analysing recorded speech…',0);
  try{
-  worker=new Worker('./voice-transform.js?v=1');
+  worker=new Worker('./voice-transform.js?v=2');
   worker.onmessage=({data:m})=>{
-   if(m.type==='progress'){showStatus(m.value<.4?'Analysing pitch and voiced sounds…':'Transforming vocal tone while preserving timing…',m.value);return}
+   if(m.type==='progress'){showStatus(m.value<.16?'Analysing your natural pitch…':m.value<.56?'Aligning speech waveforms without changing duration…':'Correcting vocal resonance and smoothing harshness…',m.value);return}
    if(m.type==='error'){showStatus(m.message,0);finishWorker();return}
    if(m.type==='done'){
     const a=m.audio,s=m.stats;resultURL=URL.createObjectURL(wav(a));$('result').src=resultURL;$('resultBox').hidden=false;draw('waveResult',a,'#9ce7cf');
     $('resultTitle').textContent=preview?'15-second preview (or entire shorter recording)':'Full transformed recording';
     $('download').href=resultURL;$('download').download=slug(input.name)+(preview?'-female-preview':'-female-voice')+'.wav';
     $('download').textContent=preview?'Download preview WAV':'Download full WAV';
-    $('measurements').textContent=s.sourcePitch?'Detected pitch: '+s.sourcePitch+' Hz · target estimate: '+s.estimatedPitch+' Hz · lift: '+s.semitones+' semitones · '+duration(a.length):'No stable voiced pitch detected. Try a clean single-speaker recording.';
+    $('measurements').textContent=s.sourcePitch?'Detected pitch: '+s.sourcePitch+' Hz · pitch estimate: '+s.estimatedPitch+' Hz · lift: '+s.semitones+' semitones · '+duration(a.length):'No stable voiced pitch detected. Try a clean single-speaker recording.';
     showStatus(s.voicedFraction<.08?'Only a small portion contained stable voiced speech. The result may sound close to the source.':'Conversion complete. Listen to the original and transformed versions before exporting.',1);finishWorker();
    }
   };
